@@ -1,0 +1,494 @@
+import React, { useState, useEffect } from 'react';
+import { Terminal, Cpu, Zap, ChevronRight, CheckCircle, XCircle, Award, AlertTriangle, ArrowRight, Activity, Disc, BookOpen } from 'lucide-react';
+
+ --- Dados do Jogo (Cybernetic Theme) ---
+const gameData = [
+  {
+    id 1,
+    title MÓDULO 1 INTEIROS (Z),
+    description Calibragem de sistemas positivos e negativos.,
+    definition {
+      title Arquivo O que são Inteiros,
+      text O conjunto dos Números Inteiros (Z) inclui os números positivos, o zero e os números negativos. Eles são usados para representar situações opostas créditodébito, acimaabaixo de zero.,
+      visual { ... -3, -2, -1, 0, 1, 2, 3 ... }
+    },
+    hint {
+      title HACK Regra de Sinais,
+      content Sinais IGUAIS Some e mantenha. Sinais DIFERENTES Subtraia e use o sinal do número de maior valor absoluto.,
+      example Ex -5 + 8 (Vence o positivo 8. Resultado +3)
+    },
+    questions [
+      { q -5 + 8, options [-3, 3, -13, 13], correct 3 },
+      { q -3 - 4, options [-1, 1, -7, 7], correct -7 },
+      { q 10 + (-2), options [8, 12, -8, -12], correct 8 },
+      { q -6 + (-4), options [-2, 2, -10, 10], correct -10 },
+      { q -15 + 5, options [-10, -20, 20, 10], correct -10 },
+      { q 4 - 10, options [6, -6, 14, -14], correct -6 },
+      { q -2 + 2, options [4, -4, 0, 22], correct 0 },
+      { q -8 + (-2), options [-6, -10, 10, 6], correct -10 },
+      { q 20 - 50, options [30, -30, 70, -70], correct -30 },
+      { q -7 + 9, options [-2, 2, -16, 16], correct 2 },
+      { q -3 + (-3), options [0, -6, 9, 6], correct -6 },
+      { q 12 + (-15), options [3, -3, 27, -27], correct -3 }
+    ]
+  },
+  {
+    id 2,
+    title MÓDULO 2 POTENCIAÇÃO,
+    description Amplificação de energia exponencial.,
+    definition {
+      title Arquivo O que é Potenciação,
+      text É a operação matemática que representa a multiplicação de fatores iguais. O número de baixo é a BASE (quem multiplica) e o de cima é o EXPOENTE (quantas vezes).,
+      visual BASE ^ EXPOENTE = POTÊNCIA
+    },
+    hint {
+      title HACK O Erro Comum,
+      content CUIDADO Potência NÃO é multiplicação simples! O expoente indica repetição.,
+      example Ex 4² é 4 x 4 (16), e NÃO 4 x 2 (8).
+    },
+    questions [
+      { q 3², options [6, 9, 5, 32], correct 9 },
+      { q 2³, options [6, 8, 5, 9], correct 8 },
+      { q 5², options [10, 25, 7, 52], correct 25 },
+      { q 1¹⁰, options [10, 1, 100, 0], correct 1 },
+      { q 7², options [14, 49, 9, 72], correct 49 },
+      { q 4², options [8, 16, 6, 24], correct 16 },
+      { q 10², options [20, 100, 12, 200], correct 100 },
+      { q 0⁵, options [0, 5, 1, 50], correct 0 },
+      { q 6², options [12, 36, 8, 62], correct 36 },
+      { q 2⁴, options [8, 16, 6, 12], correct 16 },
+      { q 3³, options [9, 27, 6, 33], correct 27 },
+      { q 11², options [22, 121, 112, 111], correct 121 }
+    ]
+  },
+  {
+    id 3,
+    title MÓDULO 3 FRAÇÕES,
+    description Fragmentação de núcleos de dados.,
+    definition {
+      title Arquivo O que é Fração,
+      text Uma fração representa uma ou mais partes de algo que foi dividido em partes iguais. O denominador (baixo) diz em quantas partes o todo foi dividido.,
+      visual NUMERADOR (Partes que tenho)  DENOMINADOR (Total de partes)
+    },
+    hint {
+      title HACK Denominadores Iguais,
+      content Se o denominador é igual, a 'fatia' tem o mesmo tamanho. Mantenha o denominador e opere apenas os numeradores.,
+      example Ex 27 + 37 - Mantém o 7, soma 2+3 = 57.
+    },
+    questions [
+      { q 15 + 25, options [310, 35, 210, 325], correct 35 },
+      { q 34 - 14, options [24, 20, 44, 12], correct 24 },
+      { q Metade de 10, options [2, 102, 5, 15], correct 5 },
+      { q Fração 'um inteiro', options [44, 14, 01, 41], correct 44 },
+      { q 23 + 13, options [36, 39, 33, 1], correct 33 },
+      { q 12 + 12, options [24, 1, 14, 22], correct 22 },
+      { q 58 - 28, options [30, 38, 78, 316], correct 38 },
+      { q Dobro de 13, options [16, 26, 23, 19], correct 23 },
+      { q 37 + 27, options [514, 57, 67, 17], correct 57 },
+      { q 49 - 19, options [39, 30, 318, 59], correct 39 },
+      { q 110 + 310, options [420, 410, 3100, 210], correct 410 },
+      { q Todo de 15, options [55, 11, 5, 105], correct 55 }
+    ]
+  },
+  {
+    id 4,
+    title MÓDULO 4 FUNÇÃO DE 1º GRAU,
+    description Algoritmos lineares e variáveis.,
+    definition {
+      title Arquivo Função Afim,
+      text Uma função do 1º grau relaciona um valor de entrada (x) para gerar uma saída f(x) através de uma linha reta. 'a' é a inclinação e 'b' onde corta o eixo Y.,
+      visual f(x) = ax + b
+    },
+    hint {
+      title HACK Substituição,
+      content Para achar o valor numérico, basta trocar o X pelo número pedido e calcular. Cuidado com a multiplicação antes da soma!,
+      example Se f(x) = 2x + 1 e x = 3, então 2(3) + 1 = 6 + 1 = 7.
+    },
+    questions [
+      { q Se f(x) = 2x, qual f(3), options [5, 6, 9, 23], correct 6 },
+      { q Se f(x) = x + 5, qual f(2), options [7, 10, 3, 52], correct 7 },
+      { q Se f(x) = 3x - 1, qual f(2), options [4, 5, 6, 2], correct 5 },
+      { q Se f(x) = -x + 4, qual f(1), options [3, -3, 5, 4], correct 3 },
+      { q Se f(x) = 4x, qual f(-2), options [-8, 8, 2, 6], correct -8 },
+      { q Raiz de 2x - 4 = 0, options [-2, 2, 4, 0], correct 2 },
+      { q Coeficiente 'a' em y = 3x+2, options [2, 3, x, 5], correct 3 },
+      { q Se f(x) = 5x - 5, qual f(1), options [5, 0, 1, 10], correct 0 },
+      { q Se f(x) = x2, qual f(10), options [20, 12, 5, 8], correct 5 },
+      { q Termo independente em y=2x+5, options [2, x, 5, 7], correct 5 }
+    ]
+  },
+  {
+    id 5,
+    title MÓDULO 5 FUNÇÃO DE 2º GRAU,
+    description Parábolas e processamento quadrático.,
+    definition {
+      title Arquivo Função Quadrática,
+      text Função onde a variável X é elevada ao quadrado. O gráfico é uma parábola (curva). 'a', 'b' e 'c' são os coeficientes.,
+      visual f(x) = ax² + bx + c
+    },
+    hint {
+      title HACK Ordem de Força,
+      content Primeiro resolva a potência (elevado ao quadrado), depois multiplique, e por último some ou subtraia.,
+      example Se f(x) = 2x². Para x=3 Primeiro 3² (9). Depois 2x9 = 18.
+    },
+    questions [
+      { q Se f(x) = x², qual f(3), options [6, 9, 3, 12], correct 9 },
+      { q Se f(x) = x² + 1, qual f(2), options [5, 3, 4, 6], correct 5 },
+      { q Se f(x) = x² - 4, qual f(0), options [0, 4, -4, 2], correct -4 },
+      { q Se f(x) = 2x², qual f(2), options [4, 8, 16, 6], correct 8 },
+      { q Se f(x) = -x², qual f(3), options [9, -9, 6, -6], correct -9 },
+      { q Coeficiente 'c' em x² + 2x + 5, options [1, 2, 5, x], correct 5 },
+      { q Se f(x) = x(x+1), qual f(2), options [4, 5, 6, 3], correct 6 },
+      { q Se f(x) = x² + x, qual f(1), options [1, 2, 3, 0], correct 2 },
+      { q Se f(x) = 3x², qual f(-2), options [-12, 12, 6, -6], correct 12 },
+      { q Concavidade de y = -x² + 2, options [Para cima, Para baixo, Reta, Nula], correct Para baixo }
+    ]
+  }
+];
+
+const shuffleArray = (array) = {
+  const newArray = [...array];
+  for (let i = newArray.length - 1; i  0; i--) {
+    const j = Math.floor(Math.random()  (i + 1));
+    [newArray[i], newArray[j]] = [newArray[j], newArray[i]];
+  }
+  return newArray;
+};
+
+export default function CyberMathGame() {
+  const [gameState, setGameState] = useState('start');  start, definition, hint, playing, feedback_correct, feedback_error, victory
+  const [currentPhaseIndex, setCurrentPhaseIndex] = useState(0);
+  const [phaseQuestions, setPhaseQuestions] = useState([]);
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [phaseScore, setPhaseScore] = useState(0);
+  const GOAL_SCORE = 5;
+  const [totalScore, setTotalScore] = useState(0);
+  const [selectedOption, setSelectedOption] = useState(null);
+
+  const currentPhase = gameData[currentPhaseIndex];
+
+  const startGame = () = {
+    setTotalScore(0);
+    setCurrentPhaseIndex(0);
+    startPhaseSequence(0);
+  };
+
+  const startPhaseSequence = (phaseIdx) = {
+    prepareQuestions(phaseIdx);
+    setGameState('definition');  Novo passo Definição do conceito
+  };
+
+  const prepareQuestions = (phaseIdx) = {
+    const questions = shuffleArray(gameData[phaseIdx].questions);
+    setPhaseQuestions(questions);
+    setCurrentQuestionIndex(0);
+    setPhaseScore(0);
+  };
+
+  const goToHint = () = {
+    setGameState('hint');
+  };
+
+  const startPlaying = () = {
+    setGameState('playing');
+  };
+
+  const currentQuestion = phaseQuestions[currentQuestionIndex];
+
+  const checkAnswer = (option) = {
+    setSelectedOption(option);
+    const correct = option === currentQuestion.correct;
+    
+    if (correct) {
+      setTotalScore(s = s + 100);  Pontuação mais alta estilo arcade
+      setPhaseScore(s = s + 1);
+      setGameState('feedback_correct');
+    } else {
+      setGameState('feedback_error');
+    }
+  };
+
+  const nextAction = () = {
+    setSelectedOption(null);
+    
+    if (gameState === 'feedback_correct') {
+      if (phaseScore + 1 = GOAL_SCORE) {
+        if (currentPhaseIndex  gameData.length - 1) {
+          const nextPhaseIdx = currentPhaseIndex + 1;
+          setCurrentPhaseIndex(nextPhaseIdx);
+          startPhaseSequence(nextPhaseIdx);
+        } else {
+          setGameState('victory');
+        }
+        return;
+      }
+    }
+
+    if (currentQuestionIndex  phaseQuestions.length - 1) {
+      setCurrentQuestionIndex(prev = prev + 1);
+      setGameState('playing');
+    } else {
+      prepareQuestions(currentPhaseIndex);
+      setGameState('playing');
+    }
+  };
+
+   --- Componentes Visuais Estilizados ---
+
+  const CyberButton = ({ onClick, children, variant = 'primary', className = '' }) = {
+    const baseStyle = font-mono font-bold py-3 px-6 rounded-sm transition-all transform hovertranslate-x-1 activetranslate-x-0 border border-transparent;
+    const variants = {
+      primary bg-cyan-90040 text-cyan-400 border-cyan-50050 hoverbg-cyan-80060 hovershadow-[0_0_15px_rgba(34,211,238,0.4)],
+      success bg-green-90040 text-green-400 border-green-50050 hoverbg-green-80060 hovershadow-[0_0_15px_rgba(74,222,128,0.4)],
+      danger bg-red-90040 text-red-400 border-red-50050 hoverbg-red-80060,
+      neutral bg-slate-800 text-slate-300 border-slate-600 hoverbg-slate-700
+    };
+    
+    return (
+      button onClick={onClick} className={`${baseStyle} ${variants[variant]} ${className}`}
+        {children}
+      button
+    );
+  };
+
+  const CyberCard = ({ children, className = '' }) = (
+    div className={`bg-slate-90090 border border-cyan-50030 p-5 mdp-6 rounded-lg shadow-[0_0_20px_rgba(0,0,0,0.5)] backdrop-blur-sm relative overflow-hidden ${className}`}
+      { Scanline effect }
+      div className=absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.4)_50%)] bg-[length100%_4px] pointer-events-none opacity-20div
+      { Glow effect corners }
+      div className=absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-cyan-400div
+      div className=absolute top-0 right-0 w-2 h-2 border-t-2 border-r-2 border-cyan-400div
+      div className=absolute bottom-0 left-0 w-2 h-2 border-b-2 border-l-2 border-cyan-400div
+      div className=absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-cyan-400div
+      
+      div className=relative z-10{children}div
+    div
+  );
+
+   --- Telas ---
+
+  if (gameState === 'start') {
+    return (
+      div className=min-h-screen bg-black text-cyan-400 flex flex-col items-center justify-center p-2 font-mono relative overflow-hidden overflow-y-auto
+        div className=absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-slate-900 via-black to-black opacity-80 pointer-events-nonediv
+        
+        { Animated Background Grid }
+        div className=absolute inset-0 bg-[linear-gradient(rgba(0,255,255,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(0,255,255,0.03)_1px,transparent_1px)] bg-[length40px_40px] pointer-events-nonediv
+
+        CyberCard className=max-w-md w-full text-center border-cyan-500 my-auto
+          div className=flex justify-center mb-4 mdmb-6
+            div className=p-3 mdp-4 rounded-full border-2 border-cyan-500 animate-pulse shadow-[0_0_20px_rgba(6,182,212,0.5)]
+              Terminal size={40} className=text-cyan-400 
+            div
+          div
+
+          { Tag PIBID Adicionada }
+          div className=inline-flex items-center gap-2 bg-yellow-50010 border border-yellow-50040 px-3 py-1 rounded mb-4 animate-in fade-in slide-in-from-top-4 duration-700
+            BookOpen size={14} className=text-yellow-400 
+            span className=text-xs font-bold text-yellow-400 tracking-widestPROJETO PIBIDspan
+          div
+
+          h1 className=text-2xl mdtext-3xl font-black mb-2 tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-green-400 drop-shadow-[0_0_5px_rgba(34,211,238,0.8)]
+            CYBER MATH
+          h1
+          p className=text-slate-400 mb-6 text-smINICIALIZANDO PROTOCOLO DE APRENDIZAGEM...p
+          
+          div className=space-y-2 mdspace-y-3 mb-6 mdmb-8 text-left p-4 bg-black50 border border-cyan-50020 rounded
+            div className=flex items-center gap-3
+              Activity size={16} className=text-green-400 
+              spanSISTEMA Operacionalspan
+            div
+            div className=flex items-center gap-3
+              Disc size={16} className=text-purple-400 
+              spanALVO {gameData.length} Módulos de Dadosspan
+            div
+          div
+
+          CyberButton onClick={startGame} className=w-full flex justify-center items-center gap-2 group
+             [ INICIAR SISTEMA ] ChevronRight className=group-hovertranslate-x-1 transition-transform 
+          CyberButton
+        CyberCard
+      div
+    );
+  }
+
+   NOVA TELA Definição do Conceito
+  if (gameState === 'definition') {
+    return (
+      div className=min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-2 font-mono overflow-y-auto
+        CyberCard className=max-w-md w-full border-green-50050 my-auto
+          div className=flex items-center gap-3 mb-4 mdmb-6 text-green-400 border-b border-green-50030 pb-2
+            Cpu size={24} 
+            h2 className=text-lg font-bold tracking-widestDOWNLOAD DE DADOS...h2
+          div
+          
+          div className=space-y-4 mdspace-y-6
+            div
+              h3 className=text-lg mdtext-xl font-bold text-white mb-2{currentPhase.definition.title}h3
+              p className=text-slate-300 leading-relaxed text-sm border-l-2 border-green-500 pl-3
+                {currentPhase.definition.text}
+              p
+            div
+            
+            div className=bg-black40 p-4 rounded border border-dashed border-green-50040 font-mono text-center text-green-300 text-sm mdtext-base
+              {currentPhase.definition.visual}
+            div
+
+            CyberButton onClick={goToHint} variant=success className=w-full
+              PROCESSAR DADOS {''}{''}
+            CyberButton
+          div
+        CyberCard
+      div
+    );
+  }
+
+  if (gameState === 'hint') {
+    return (
+      div className=min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center p-2 font-mono overflow-y-auto
+        CyberCard className=max-w-md w-full border-yellow-50050 my-auto
+          div className=flex items-center gap-3 mb-4 mdmb-6 text-yellow-400
+            Zap size={24} 
+            h2 className=text-lg font-bold tracking-widestDICA TÁTICAh2
+          div
+          
+          div className=bg-yellow-50010 p-4 rounded border border-yellow-50030 mb-6
+            h3 className=font-bold text-yellow-200 mb-2{currentPhase.hint.title}h3
+            p className=text-slate-300 text-sm mb-4{currentPhase.hint.content}p
+            div className=bg-black40 p-2 rounded text-xs text-yellow-40080 font-mono
+              {currentPhase.hint.example}
+            div
+          div
+
+          CyberButton onClick={startPlaying} variant=primary className=w-full
+            EXECUTAR MISSÃO
+          CyberButton
+        CyberCard
+      div
+    );
+  }
+
+  if (gameState === 'playing'  gameState === 'feedback_correct'  gameState === 'feedback_error') {
+    return (
+      div className=min-h-screen bg-black text-cyan-400 flex flex-col items-center justify-center p-2 font-mono overflow-y-auto
+        { HUD }
+        div className=w-full max-w-md flex justify-between items-end mb-2 bg-slate-90080 p-3 rounded border-b-2 border-cyan-500
+          div
+            div className=text-[10px] text-slate-500 uppercase tracking-widestMódulodiv
+            div className=text-sm font-bold text-cyan-400{currentPhaseIndex + 1}  {gameData.length.toString().padStart(2, '0')}div
+          div
+          div className=flex flex-col items-center
+             div className=text-[10px] text-slate-500 uppercase tracking-widest mb-1Uploaddiv
+             div className=flex gap-1
+               {[...Array(GOAL_SCORE)].map((_, i) = (
+                 div key={i} className={`h-1 w-4 ${i  phaseScore  'bg-green-400 shadow-[0_0_8px_rgba(74,222,128,0.8)]'  'bg-slate-700'}`} 
+               ))}
+             div
+          div
+          div className=text-right
+            div className=text-[10px] text-slate-500 uppercase tracking-widestScorediv
+            div className=text-sm font-bold text-yellow-400 font-mono{totalScore.toString().padStart(6, '0')}div
+          div
+        div
+
+        CyberCard className=max-w-md w-full relative my-auto
+          
+          { Question Display }
+          div className=p-6 mdp-8 text-center bg-black40 border border-slate-700 rounded mb-4 mdmb-6 relative group
+            div className=absolute top-2 left-2 text-[10px] text-slate-600INPUT_REQdiv
+            div className=text-3xl mdtext-4xl font-bold font-mono text-white tracking-widest drop-shadow-[0_0_5px_rgba(255,255,255,0.5)]
+              {currentQuestion.q}
+            div
+            { Decoration lines }
+            div className=absolute bottom-0 left-0 h-[1px] w-full bg-gradient-to-r from-transparent via-cyan-500 to-transparent opacity-50div
+          div
+
+          { Options Grid }
+          div className=grid grid-cols-2 gap-3 mdgap-4 mb-4
+            {currentQuestion.options.map((opt, idx) = {
+              let btnVariant = 'neutral';
+              if (gameState === 'feedback_correct' && opt === currentQuestion.correct) btnVariant = 'success';
+              if (gameState === 'feedback_error' && opt === selectedOption) btnVariant = 'danger';
+
+              return (
+                button
+                  key={idx}
+                  disabled={gameState !== 'playing'}
+                  onClick={() = checkAnswer(opt)}
+                  className={`
+                    p-3 mdp-4 rounded border-l-4 font-mono text-base mdtext-lg transition-all
+                    ${btnVariant === 'neutral' 
+                       'bg-slate-800 border-slate-600 text-slate-300 hoverbg-slate-700 hoverborder-cyan-400 hovertext-cyan-400 hovershadow-[0_0_10px_rgba(34,211,238,0.2)]' 
+                       ''}
+                    ${btnVariant === 'success'  'bg-green-90050 border-green-400 text-green-400 shadow-[0_0_15px_rgba(74,222,128,0.3)]'  ''}
+                    ${btnVariant === 'danger'  'bg-red-90050 border-red-500 text-red-400 opacity-80'  ''}
+                    ${gameState !== 'playing' && opt !== selectedOption && opt !== currentQuestion.correct  'opacity-20'  ''}
+                  `}
+                
+                  {opt}
+                button
+              );
+            })}
+          div
+
+          { Feedback Section }
+          {(gameState === 'feedback_correct'  gameState === 'feedback_error') && (
+            div className=mt-2 mdmt-4 animate-in slide-in-from-bottom-2 duration-300
+              {gameState === 'feedback_correct'  (
+                div className=bg-green-90020 border border-green-50030 p-3 mdp-4 rounded text-center
+                  div className=text-green-400 font-bold flex items-center justify-center gap-2 mb-2
+                    CheckCircle size={18}  ACESSO CONCEDIDO
+                  div
+                  CyberButton onClick={nextAction} variant=success className=w-full py-2 text-sm
+                    {phaseScore + 1 = GOAL_SCORE  PRÓXIMO MÓDULO   PRÓXIMO INPUT }
+                  CyberButton
+                div
+              )  (
+                div className=bg-red-90020 border border-red-50030 p-3 mdp-4 rounded
+                  div className=text-red-400 font-bold flex items-center gap-2 mb-2
+                    AlertTriangle size={18}  ERRO DE SINTAXE
+                  div
+                  div className=text-xs text-yellow-20080 mb-3 bg-black40 p-2 rounded border-l-2 border-yellow-500
+                    span className=font-bold text-yellow-500DICAspan {currentPhase.hint.content}
+                  div
+                  CyberButton onClick={nextAction} variant=neutral className=w-full py-2 text-sm
+                    TENTAR NOVO CÓDIGO
+                  CyberButton
+                div
+              )}
+            div
+          )}
+        CyberCard
+      div
+    );
+  }
+
+  if (gameState === 'victory') {
+    return (
+      div className=min-h-screen bg-black text-white flex flex-col items-center justify-center p-2 font-mono overflow-y-auto
+        div className=absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-green-90020 via-black to-black pointer-events-nonediv
+        
+        CyberCard className=max-w-md w-full text-center border-yellow-500 animate-in zoom-in duration-500 my-auto
+          div className=flex justify-center mb-6
+            Award size={64} className=text-yellow-400 drop-shadow-[0_0_15px_rgba(250,204,21,0.6)] 
+          div
+          
+          h2 className=text-3xl font-bold mb-2 text-yellow-400SISTEMA ATUALIZADOh2
+          p className=text-slate-400 mb-6 text-smTodos os módulos foram dominados com sucesso.p
+          
+          div className=bg-slate-90080 p-6 rounded border border-slate-700 mb-8 relative overflow-hidden
+            div className=absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-transparent via-yellow-500 to-transparentdiv
+            div className=text-xs text-slate-500 uppercase tracking-widest mb-1Score Finaldiv
+            div className=text-5xl font-bold text-white tracking-widest font-mono{totalScore}div
+          div
+
+          CyberButton onClick={startGame} variant=primary className=w-full
+            REINICIAR SISTEMA
+          CyberButton
+        CyberCard
+      div
+    );
+  }
+
+  return null;
+}
